@@ -1,0 +1,29 @@
+{
+  "name": "solid-principles-refactoring",
+  "version": "1.0.0",
+  "description": "Refactoring code to follow SOLID principles",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "original": "ts-node src/original/demo.ts",
+    "refactored": "ts-node src/refactored/demo.ts"
+  },
+  "keywords": [
+    "solid",
+    "principles",
+    "refactoring",
+    "typescript"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/jest": "^29.5.0",
+    "@types/node": "^20.10.0",
+    "jest": "^29.5.0",
+    "ts-jest": "^29.1.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}
