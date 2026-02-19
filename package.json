@@ -1,20 +1,17 @@
 {
-  "name": "pz-solid",
+  "name": "pz-gof",
   "version": "1.0.0",
-  "description": "Практична реалізація SOLID",
-  "type": "module",
+  "description": "\"Init pattern for PIS\"",
   "main": "index.js",
   "scripts": {
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "srp": "ts-node src/original/OrderService.ts",
-    "good": "ts-node src/refactored/GoodOrderManager.ts" 
-   },
+    "bad": "ts-node src/original/BadOrderService.ts",
+    "good": "ts-node src/refactored/GoodOrderManager.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
   "devDependencies": {
-    "jest": "^29.0.0",
-    "ts-node": "^10.0.0",
-    "ts-jest": "^29.0.0",
-    "typescript": "^5.0.0",
-    "@types/jest": "^29.0.0",
-    "@types/node": "^20.0.0"
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
   }
 }
