@@ -1,0 +1,20 @@
+{
+  "name": "pz-solid",
+  "version": "1.0.0",
+  "description": "Практична реалізація SOLID",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "srp": "ts-node src/original/OrderService.ts",
+    "good": "ts-node src/refactored/GoodOrderManager.ts" 
+   },
+  "devDependencies": {
+    "jest": "^29.0.0",
+    "ts-node": "^10.0.0",
+    "ts-jest": "^29.0.0",
+    "typescript": "^5.0.0",
+    "@types/jest": "^29.0.0",
+    "@types/node": "^20.0.0"
+  }
+}
