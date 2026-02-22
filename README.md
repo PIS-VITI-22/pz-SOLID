@@ -1,71 +1,33 @@
-# Practical lesson pz-SOLID  
-# Практична реалізація SOLID принципів  
+<<<<<<< HEAD
+# Практична робота: Реалізація SOLID принципів
 
-> У цьому занятті студенти отримують практичні навички застосування SOLID принципів під час рефакторингу існуючого коду.  
-> Мета — створити гнучку, масштабовану та чисту архітектуру шляхом застосування SRP, OCP, LSP, ISP та DIP.
+## Опис проекту
+Метою роботи є проведення рефакторингу існуючого коду для створення гнучкої та масштабованої архітектури, застосовуючи п'ять основних принципів SOLID.
 
----
+## Аналіз "анти-SOLID" коду (src/original/bad_code.ts)
+У вихідному коді було виявлено такі порушення:
+* **SRP (Single Responsibility Principle)**: Клас `ReportManager` одночасно виконував логіку генерації звіту та логіку його збереження в базу даних.
+* **OCP (Open/Closed Principle)**: Для додавання нового формату звіту (наприклад, PDF або Excel) необхідно було редагувати існуючий метод `createAndSaveReport` за допомогою конструкцій `if-else`.
+* **LSP (Liskov Substitution Principle)**: Відсутність ієрархії класів унеможливлювала підстановку різних типів генераторів.
+* **ISP (Interface Segregation Principle)**: Був відсутній поділ на інтерфейси, що змушувало б класи-нащадки реалізовувати зайві методи.
+* **DIP (Dependency Inversion Principle)**: Основний сервіс залежав від конкретних методів `console.log` та логіки бази даних, а не від абстракцій.
 
-## What need to do:
-* Провести аналіз вихідного «анти-SOLID» коду  
-* Визначити порушення кожного SOLID принципу  
-* Виконати рефакторинг згідно з:
-  * SRP — Single Responsibility Principle  
-  * OCP — Open/Closed Principle  
-  * LSP — Liskov Substitution Principle  
-  * ISP — Interface Segregation Principle  
-  * DIP — Dependency Inversion Principle  
-* Створити відповідні інтерфейси й абстракції  
-* Усунути зайві або циклічні залежності  
-* Додати мінімальний набір unit-тестів після рефакторингу  
+## Результати рефакторингу (src/refactored/)
+Після проведення рефакторингу код було структуровано наступним чином:
 
----
+### 1. Single Responsibility Principle (SRP)
+Логіка розділена на окремі класи: `PdfGenerator` відповідає лише за генерацію, а `DbSaver` — лише за збереження даних.
 
-## Acceptance criteria
-* Реалізація на мові Typescript 
-* Студент розуміє кожен SOLID принцип та пояснює його застосування  
-* Увесь вихідний код проаналізовано  
-* Усі порушення SOLID знайдено та описано  
-* Після рефакторингу:
-  * Кожен клас має одну відповідальність (SRP)  
-  * Код розширюється через нові класи, а не редагування існуючих (OCP)  
-  * Класи-нащадки повністю заміщають базові (LSP)  
-  * Інтерфейси невеликі й специфічні (ISP)  
-  * Залежності реалізовані через абстракції (DIP)  
-* Код структурований, логічний та зрозумілий  
-* Усі тести проходять успішно  
-* Звіт оформлений у Markdown (README.md)
+### 2. Open/Closed Principle (OCP)
+Система стала відкритою для розширення. Щоб додати новий формат звіту, достатньо створити новий клас, що реалізує інтерфейс `IReportGenerator`, без зміни коду `ReportService`.
 
-## Directory Structure
-```
-├── pz-SOLID
-│   ├── src
-│   │   ├── original          # код із навмисними порушеннями SOLID
-│   │   ├── refactored        # код після рефакторингу
-│   │   ├── interfaces        # абстракції та інтерфейси
-│   ├── tests
-│   │   ├── refactored.spec.js
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── jest.config.js
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── README.md
-└──
-```
+### 3. Interface Segregation Principle (ISP) та DIP
+Створено специфічні інтерфейси `IReportGenerator` та `IDataSaver` у папці `src/interfaces/`. Клас `ReportService` тепер залежить від цих абстракцій (Interface), а не від конкретних реалізацій.
 
-## Useful links
-
-[SOLID Principles Explained](https://www.baeldung.com/solid-principles)
-
-[SOLID: The First 5 Principles of Object-Oriented Design](https://www.freecodecamp.org/news/solid-principles-explained-in-plain-english/)
-
-[JavaScript SOLID: Реалізація принципів](https://khalilstemmler.com/articles/solid-principles/)
-
-[Clean Code Concepts Adapted for JavaScript](https://github.com/ryanmcdermott/clean-code-javascript)
-
-[Dependency Injection in JavaScript](https://javascript.plainenglish.io/dependency-injection-in-javascript-1b82a8101c1a)
-
-
-
-
+## Структура проекту
+├── src
+│   ├── original          # Код із порушеннями SOLID
+│   ├── refactored        # Оптимізований код після рефакторингу
+│   ├── interfaces        # Абстракції та інтерфейси
+├── tests                 # Unit-тести для перевірки логіки
+└── README.md             # Звіт про виконання роботи
