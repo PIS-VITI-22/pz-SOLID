@@ -1,0 +1,36 @@
+{
+  "name": "pz-solid",
+  "version": "1.0.0",
+  "description": "> У цьому занятті студенти отримують практичні навички застосування SOLID принципів під час рефакторингу існуючого коду.  \r > Мета — створити гнучку, масштабовану та чисту архітектуру шляхом застосування SRP, OCP, LSP, ISP та DIP.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+
+    "srp": "jest tests/SRP_Test.ts",
+    "ocp": "jest tests/OCP_Test.ts",
+    "lsp": "jest tests/LSP_Test.ts",
+    "isp": "jest tests/ISP_Test.ts",
+    "dip": "jest tests/DIP_Test.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Katrin874/pz-SOLID.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Katrin874/pz-SOLID/issues"
+  },
+  "homepage": "https://github.com/Katrin874/pz-SOLID#readme",
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^25.3.0",
+    "jest": "^30.2.0",
+    "ts-jest": "^29.4.6",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
