@@ -1,71 +1,50 @@
-# Practical lesson pz-SOLID  
-# Практична реалізація SOLID принципів  
+# Практична реалізація SOLID: Система Фітнес-Клубу
 
-> У цьому занятті студенти отримують практичні навички застосування SOLID принципів під час рефакторингу існуючого коду.  
-> Мета — створити гнучку, масштабовану та чисту архітектуру шляхом застосування SRP, OCP, LSP, ISP та DIP.
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![Jest](https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white)
 
----
-
-## What need to do:
-* Провести аналіз вихідного «анти-SOLID» коду  
-* Визначити порушення кожного SOLID принципу  
-* Виконати рефакторинг згідно з:
-  * SRP — Single Responsibility Principle  
-  * OCP — Open/Closed Principle  
-  * LSP — Liskov Substitution Principle  
-  * ISP — Interface Segregation Principle  
-  * DIP — Dependency Inversion Principle  
-* Створити відповідні інтерфейси й абстракції  
-* Усунути зайві або циклічні залежності  
-* Додати мінімальний набір unit-тестів після рефакторингу  
+## Опис проєкту
+Цей проєкт демонструє процес рефакторингу монолітного та "крихкого" коду системи управління фітнес-клубом відповідно до п'яти принципів SOLID. Мета полягає у створенні гнучкої архітектури, яка легко розширюється новими типами абонементів та інтеграціями.
 
 ---
 
-## Acceptance criteria
-* Реалізація на мові Typescript 
-* Студент розуміє кожен SOLID принцип та пояснює його застосування  
-* Увесь вихідний код проаналізовано  
-* Усі порушення SOLID знайдено та описано  
-* Після рефакторингу:
-  * Кожен клас має одну відповідальність (SRP)  
-  * Код розширюється через нові класи, а не редагування існуючих (OCP)  
-  * Класи-нащадки повністю заміщають базові (LSP)  
-  * Інтерфейси невеликі й специфічні (ISP)  
-  * Залежності реалізовані через абстракції (DIP)  
-* Код структурований, логічний та зрозумілий  
-* Усі тести проходять успішно  
-* Звіт оформлений у Markdown (README.md)
+## Аналіз порушень та прийняті рішення
 
-## Directory Structure
+У вихідному коді (`src/original/badFitnessClub.ts`) було допущено ряд грубих архітектурних помилок. Нижче наведено зведену таблицю порушень та їх вирішення у новій архітектурі:
+
+| Принцип | Як було порушено в анти-патерні | Як вирішено після рефакторингу |
+| :--- | :--- | :--- |
+| **SRP** | `BadFitnessManager` самостійно перевіряв доступи, писав у SQL базу та відправляв SMS. | Створено `AccessControlSystem`, який лише координує роботу зовнішніх сервісів (`MongoVisitRepository`, `PushNotificationService`). |
+| **OCP** | Логіка доступу базувалася на `if-else` (`basic`, `premium`, `online`). | Створено інтерфейс `IMembershipPlan`. Нові плани (напр. VIP) додаються новими класами, не чіпаючи існуючий код. |
+| **LSP** | `OnlineOnlyMember` наслідував базовий клас, але викидав `Error` при виклику `enterGym()`. | Створено абстракцію `ClubMember` із загальним методом `getPrimaryActivity()`. Нащадки поводяться передбачувано. |
+| **ISP** | Гігантський інтерфейс `IClubServices` змушував реалізовувати вхід у зал, SPA та онлайн-відео. | Інтерфейси розділені за ролями: `IPhysicalAccess`, `ISpaAccess`, `IDigitalAccess`. |
+| **DIP** | Жорстка прив'язка до `SqlDatabase` та `SmsService` через ключове слово `new`. | Залежності ін'єктуються через конструктор у вигляді абстракцій (`IVisitRepository`, `INotificationService`). |
+
+---
+
+## Інструкція із запуску
+
+Для розгортання та тестування проєкту виконайте наступні кроки у терміналі:
+
+1. **Встановлення залежностей:**
+   ```bash
+   npm install
+
+2. **Запуск автоматизованих тестів:**
+   ```bash
+     npm test
+
+3. **Структура директорій**
+
 ```
-├── pz-SOLID
-│   ├── src
-│   │   ├── original          # код із навмисними порушеннями SOLID
-│   │   ├── refactored        # код після рефакторингу
-│   │   ├── interfaces        # абстракції та інтерфейси
-│   ├── tests
-│   │   ├── refactored.spec.js
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── jest.config.js
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── README.md
-└──
+pz-SOLID/
+├── src/
+│   ├── original/         # Код із навмисними порушеннями
+│   ├── refactored/       # Чистий код після рефакторингу
+│   └── interfaces/       # Абстракції (DIP, ISP, OCP)
+├── tests/
+│   └── refactored.spec.ts # Юніт-тести
+├── package.json
+├── tsconfig.json
+└── jest.config.js
 ```
-
-## Useful links
-
-[SOLID Principles Explained](https://www.baeldung.com/solid-principles)
-
-[SOLID: The First 5 Principles of Object-Oriented Design](https://www.freecodecamp.org/news/solid-principles-explained-in-plain-english/)
-
-[JavaScript SOLID: Реалізація принципів](https://khalilstemmler.com/articles/solid-principles/)
-
-[Clean Code Concepts Adapted for JavaScript](https://github.com/ryanmcdermott/clean-code-javascript)
-
-[Dependency Injection in JavaScript](https://javascript.plainenglish.io/dependency-injection-in-javascript-1b82a8101c1a)
-
-
-
-
