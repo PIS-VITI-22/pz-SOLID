@@ -1,71 +1,29 @@
-# Practical lesson pz-SOLID  
-# Практична реалізація SOLID принципів  
+# 📚 Практична реалізація SOLID: Цифрова Медіатека (Digital Media Library)
 
-> У цьому занятті студенти отримують практичні навички застосування SOLID принципів під час рефакторингу існуючого коду.  
-> Мета — створити гнучку, масштабовану та чисту архітектуру шляхом застосування SRP, OCP, LSP, ISP та DIP.
-
----
-
-## What need to do:
-* Провести аналіз вихідного «анти-SOLID» коду  
-* Визначити порушення кожного SOLID принципу  
-* Виконати рефакторинг згідно з:
-  * SRP — Single Responsibility Principle  
-  * OCP — Open/Closed Principle  
-  * LSP — Liskov Substitution Principle  
-  * ISP — Interface Segregation Principle  
-  * DIP — Dependency Inversion Principle  
-* Створити відповідні інтерфейси й абстракції  
-* Усунути зайві або циклічні залежності  
-* Додати мінімальний набір unit-тестів після рефакторингу  
+## 🎯 Опис проєкту
+Цей проєкт демонструє рефакторинг системи управління цифровим контентом (фільми, книги) із застосуванням принципів SOLID. Мета — позбутися "божественних об'єктів" та жорстких залежностей.
 
 ---
 
-## Acceptance criteria
-* Реалізація на мові Typescript 
-* Студент розуміє кожен SOLID принцип та пояснює його застосування  
-* Увесь вихідний код проаналізовано  
-* Усі порушення SOLID знайдено та описано  
-* Після рефакторингу:
-  * Кожен клас має одну відповідальність (SRP)  
-  * Код розширюється через нові класи, а не редагування існуючих (OCP)  
-  * Класи-нащадки повністю заміщають базові (LSP)  
-  * Інтерфейси невеликі й специфічні (ISP)  
-  * Залежності реалізовані через абстракції (DIP)  
-* Код структурований, логічний та зрозумілий  
-* Усі тести проходять успішно  
-* Звіт оформлений у Markdown (README.md)
+## 🛠 Аналіз порушень та рефакторинг
 
-## Directory Structure
-```
-├── pz-SOLID
-│   ├── src
-│   │   ├── original          # код із навмисними порушеннями SOLID
-│   │   ├── refactored        # код після рефакторингу
-│   │   ├── interfaces        # абстракції та інтерфейси
-│   ├── tests
-│   │   ├── refactored.spec.js
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── jest.config.js
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── README.md
-└──
-```
+У початковому анти-патерні (`src/original/badMediaLibrary.ts`) було порушено всі фундаментальні правила об'єктно-орієнтованого дизайну:
 
-## Useful links
+| Принцип | Виявлена проблема (Анти-патерн) | Рішення після рефакторингу |
+| :--- | :--- | :--- |
+| **SRP** | Клас `BadMediaManager` здійснював перевірку оплати, логував активність і відповідав за відтворення медіа. | Створено `LibraryOrchestrator`, який лише координує процеси. Білінг та логування винесені в окремі класи інфраструктури. |
+| **OCP** | Метод `accessMedia` містив `if-else` перевірки типів (`movie` або `ebook`). | Використано поліморфізм. Метод `consume()` реалізовано в абстрактному класі `DigitalMedia`. Додавання подкастів не змінить ядро системи. |
+| **LSP** | Клас `EBookMedia` наслідував менеджера і викидав `Error` при спробі викликати метод `changeResolution()`. | Створено безпечну ієрархію: всі медіа наслідують `DigitalMedia` і гарантовано можуть бути "спожиті" методом `consume()`. |
+| **ISP** | Загальний інтерфейс `IMediaOperations` вимагав від відео мати сторінки (`turnPage`), а від книг — роздільну здатність (`changeResolution`). | Інтерфейси розділено: `IPlayable`, `IReadable`, `IVideoSettings`. Класи імплементують лише свої функції. |
+| **DIP** | Жорстке створення об'єктів `LocalFileLogger` та `StripeBilling` всередині менеджера. | `LibraryOrchestrator` працює через абстракції `IActivityLogger` та `IBillingService`, що ін'єктуються через конструктор. |
 
-[SOLID Principles Explained](https://www.baeldung.com/solid-principles)
+---
 
-[SOLID: The First 5 Principles of Object-Oriented Design](https://www.freecodecamp.org/news/solid-principles-explained-in-plain-english/)
+## 🚀 Інструкція із запуску
 
-[JavaScript SOLID: Реалізація принципів](https://khalilstemmler.com/articles/solid-principles/)
+Для розгортання та перевірки тестів:
 
-[Clean Code Concepts Adapted for JavaScript](https://github.com/ryanmcdermott/clean-code-javascript)
-
-[Dependency Injection in JavaScript](https://javascript.plainenglish.io/dependency-injection-in-javascript-1b82a8101c1a)
-
-
-
-
+1. **Встановіть залежності:**
+   ```bash
+   npm install
+   npm test
