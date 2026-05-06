@@ -1,70 +1,79 @@
 # Practical lesson pz-SOLID  
-# Практична реалізація SOLID принципів  
+# Практична реалізація SOLID принципів (TypeScript) 
 
-> У цьому занятті студенти отримують практичні навички застосування SOLID принципів під час рефакторингу існуючого коду.  
-> Мета — створити гнучку, масштабовану та чисту архітектуру шляхом застосування SRP, OCP, LSP, ISP та DIP.
-
+> Цей проєкт демонструє перехід від «брудного» монолітного коду (анти-SOLID) до гнучкої та масштабованої архітектури. Мета полягає в усуненні жорстких залежностей, розділенні відповідальностей та забезпеченні легкої розширюваності системи.  
+> Стек технологій: TypeScript, Jest.
 ---
-
-## What need to do:
-* Провести аналіз вихідного «анти-SOLID» коду  
-* Визначити порушення кожного SOLID принципу  
-* Виконати рефакторинг згідно з:
-  * SRP — Single Responsibility Principle  
-  * OCP — Open/Closed Principle  
-  * LSP — Liskov Substitution Principle  
-  * ISP — Interface Segregation Principle  
-  * DIP — Dependency Inversion Principle  
-* Створити відповідні інтерфейси й абстракції  
-* Усунути зайві або циклічні залежності  
-* Додати мінімальний набір unit-тестів після рефакторингу  
-
----
-
-## Acceptance criteria
-* Реалізація на мові Typescript 
-* Студент розуміє кожен SOLID принцип та пояснює його застосування  
-* Увесь вихідний код проаналізовано  
-* Усі порушення SOLID знайдено та описано  
-* Після рефакторингу:
-  * Кожен клас має одну відповідальність (SRP)  
-  * Код розширюється через нові класи, а не редагування існуючих (OCP)  
-  * Класи-нащадки повністю заміщають базові (LSP)  
-  * Інтерфейси невеликі й специфічні (ISP)  
-  * Залежності реалізовані через абстракції (DIP)  
-* Код структурований, логічний та зрозумілий  
-* Усі тести проходять успішно  
-* Звіт оформлений у Markdown (README.md)
-
-## Directory Structure
-```
+````
 ├── pz-SOLID
 │   ├── src
-│   │   ├── original          # код із навмисними порушеннями SOLID
-│   │   ├── refactored        # код після рефакторингу
-│   │   ├── interfaces        # абстракції та інтерфейси
-│   ├── tests
-│   │   ├── refactored.spec.js
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── jest.config.js
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── README.md
-└──
-```
+│   │   ├── original        # Вихідний код із навмисними порушеннями
+│   │   ├── refactored      # Код після рефакторингу
+│   │   ├── interfaces      # Абстракції та контракти (DIP / ISP)
+│   ├── tests               # Unit-тести (Jest)
+│   ├── jest.config.js      # Конфігурація тестів
+│   ├── package.json        # Залежності та скрипти
+│   ├── README.md           # Звіт (цей файл)
+│   └── tsconfig.json
+````
+---
 
-## Useful links
+## 1.Аналіз «анти-SOLID» коду
 
-[SOLID Principles Explained](https://www.baeldung.com/solid-principles)
+У вихідному коді (src/original) було виявлено наступні проблеми:
 
-[SOLID: The First 5 Principles of Object-Oriented Design](https://www.freecodecamp.org/news/solid-principles-explained-in-plain-english/)
+* SRP - Клас OrderProcessor одночасно розраховував знижки, зберігав дані в базу та відправляв Email. 
+* OCP - Логіка знижок була реалізована через if-else. Додавання нового типу клієнта вимагало редагування існуючого коду.  
+* LSP - DigitalOrder наслідував методи доставки, які для нього не мають сенсу, і викидав помилки при виклику.  
+* ISP - Загальний інтерфейс змушував реалізовувати методи, які не потрібні певним типам замовлень (наприклад, друк етикеток для софту).  
+* DIP - Високорівневі модулі напряму залежали від конкретних класів MySQLDatabase та SMTPEmailSender.
 
-[JavaScript SOLID: Реалізація принципів](https://khalilstemmler.com/articles/solid-principles/)
 
-[Clean Code Concepts Adapted for JavaScript](https://github.com/ryanmcdermott/clean-code-javascript)
+## 2.Реалізація принципів SOLID після рефакторингу
 
-[Dependency Injection in JavaScript](https://javascript.plainenglish.io/dependency-injection-in-javascript-1b82a8101c1a)
+**SRP — Single Responsibility Principle**
+
+Кожен клас тепер має лише одну причину для зміни:
+
+  * OrderRepository займається лише збереженням
+  * NotificationService лише відправляє повідомлення
+  * DiscountStrategy лише розраховує математику знижок
+
+**OCP — Open/Closed Principle**
+    Ми використали патерн Strategy. Клас OrderProcessor тепер відкритий для розширення (можна додати будь-яку нову стратегію знижок), але закритий для модифікації.
+
+**LSP — Liskov Substitution Principle**
+
+Ми позбулися некоректного наслідування. Об'єкти DigitalOrder та PhysicalOrder тепер можуть замінювати базовий IOrder без ризику виникнення неочікуваних помилок (exception), оскільки методи доставки винесені в окремий інтерфейс.
+
+**ISP — Interface Segregation Principle**
+
+Інтерфейси розділені на менші, специфічні блоки:
+  * IShippable — для товарів, що потребують доставки.
+  * IOrder — загальні дані замовлення.
+  * IDiscount — для механізмів знижок.
+
+**DIP — Dependency Inversion Principle**
+
+OrderProcessor більше не знає про конкретні реалізації БД чи пошти. Він працює виключно з інтерфейсами IDatabase та INotifier, які передаються йому через конструктор (Dependency Injection).
+
+## 3.Тестування
+
+Після рефакторингу додано мінімальний набір unit-тестів, що покривають основний функціонал обробки замовлень. Завдяки DIP, ми використовуємо mock-об'єкти для бази даних та сервісу сповіщень.
+
+**Як запустити:**
+* Встановлення залежностей:
+````
+  npm install
+````
+* Запуск тестів:
+````
+  npm test
+````
+* Запуск тестів із покриттям (coverage):
+````
+npm run test:coverage
+````
 
 
 
