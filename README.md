@@ -6,66 +6,101 @@
 
 ---
 
-## What need to do:
-* Провести аналіз вихідного «анти-SOLID» коду  
-* Визначити порушення кожного SOLID принципу  
-* Виконати рефакторинг згідно з:
-  * SRP — Single Responsibility Principle  
-  * OCP — Open/Closed Principle  
-  * LSP — Liskov Substitution Principle  
-  * ISP — Interface Segregation Principle  
-  * DIP — Dependency Inversion Principle  
-* Створити відповідні інтерфейси й абстракції  
-* Усунути зайві або циклічні залежності  
-* Додати мінімальний набір unit-тестів після рефакторингу  
-
----
-
-## Acceptance criteria
-* Реалізація на мові Typescript 
-* Студент розуміє кожен SOLID принцип та пояснює його застосування  
-* Увесь вихідний код проаналізовано  
-* Усі порушення SOLID знайдено та описано  
-* Після рефакторингу:
-  * Кожен клас має одну відповідальність (SRP)  
-  * Код розширюється через нові класи, а не редагування існуючих (OCP)  
-  * Класи-нащадки повністю заміщають базові (LSP)  
-  * Інтерфейси невеликі й специфічні (ISP)  
-  * Залежності реалізовані через абстракції (DIP)  
-* Код структурований, логічний та зрозумілий  
-* Усі тести проходять успішно  
-* Звіт оформлений у Markdown (README.md)
-
 ## Directory Structure
 ```
 ├── pz-SOLID
 │   ├── src
 │   │   ├── original          # код із навмисними порушеннями SOLID
+│   │   │   └── Employee.ts
 │   │   ├── refactored        # код після рефакторингу
+│   │   │   ├── Employee.ts
+│   │   │   ├── Manager.ts
+│   │   │   ├── Developer.ts
+│   │   │   ├── BonusCalculator.ts
+│   │   │   ├── EmailNotificationSender.ts
+│   │   │   ├── EmployeeRepository.ts
+│   │   │   └── EmployeeService.ts
 │   │   ├── interfaces        # абстракції та інтерфейси
+│   │   │   ├── IEmployee.ts
+│   │   │   ├── IBonusCalculator.ts
+│   │   │   ├── INotificationSender.ts
+│   │   │   └── IEmployeeRepository.ts
 │   ├── tests
-│   │   ├── refactored.spec.js
+│   │   └── refactored.spec.js
 │   ├── .editorconfig
 │   ├── .gitignore
 │   ├── jest.config.js
 │   ├── package.json
-│   ├── package-lock.json
-│   ├── README.md
-└──
+│   └── README.md
 ```
+
+---
+
+## Аналіз порушень у оригінальному коді
+
+### src/original/Employee.ts
+| Принцип | Порушення |
+|---|---|
+| **SRP** | Один клас: зберігає дані, рахує бонус, надсилає email, генерує звіт |
+| **OCP** | Метод `calculateBonus()` треба редагувати для кожної нової ролі |
+| **LSP** | `PartTimeEmployee` кидає виняток у `calculateBonus()` — порушує контракт |
+| **ISP** | Один великий інтерфейс `IEmployeeAll` з усіма методами |
+| **DIP** | Клас сам реалізує деталі (DB, email) замість залежати від абстракцій |
+
+---
+
+## Рефакторинг — застосування SOLID
+
+### ✅ SRP — Single Responsibility Principle
+Кожен клас має одну відповідальність:
+- `Employee` — тільки дані співробітника
+- `BonusCalculator` — тільки розрахунок бонусу
+- `EmployeeRepository` — тільки збереження даних
+- `EmailNotificationSender` — тільки надсилання сповіщень
+- `EmployeeService` — координує процеси
+
+### ✅ OCP — Open/Closed Principle
+`BonusCalculator` та `SeniorBonusCalculator` — обидва реалізують `IBonusCalculator`.
+Щоб додати новий тип бонусу — створюємо новий клас, не змінюємо існуючий.
+
+### ✅ LSP — Liskov Substitution Principle
+`Manager` та `Developer` розширюють `Employee` без порушення контракту.
+Обидва можна використовувати скрізь де очікується `Employee`.
+
+### ✅ ISP — Interface Segregation Principle
+Замість одного великого інтерфейсу — чотири маленькі:
+- `IEmployee`, `IBonusCalculator`, `INotificationSender`, `IEmployeeRepository`
+
+### ✅ DIP — Dependency Inversion Principle
+`EmployeeService` отримує залежності через конструктор у вигляді інтерфейсів.
+Не залежить від конкретних класів — можна підмінити будь-яку реалізацію.
+
+---
+
+## Як запустити тести
+
+```bash
+npm install
+npm test
+```
+
+### Очікуваний результат
+```
+PASS tests/refactored.spec.js
+  Employee ✓
+  LSP: Manager та Developer замінюють Employee ✓
+  BonusCalculator ✓
+  SeniorBonusCalculator ✓
+  EmployeeRepository ✓
+  EmployeeService ✓
+
+Test Suites: 1 passed
+Tests:       10 passed
+```
+
+---
 
 ## Useful links
 
-[SOLID Principles Explained](https://www.baeldung.com/solid-principles)
-
+[SOLID Principles Explained](https://www.baeldung.com/solid-principles)  
 [SOLID: The First 5 Principles of Object-Oriented Design](https://www.freecodecamp.org/news/solid-principles-explained-in-plain-english/)
-
-[JavaScript SOLID: Реалізація принципів](https://khalilstemmler.com/articles/solid-principles/)
-
-[Clean Code Concepts Adapted for JavaScript](https://github.com/ryanmcdermott/clean-code-javascript)
-
-[Dependency Injection in JavaScript](https://javascript.plainenglish.io/dependency-injection-in-javascript-1b82a8101c1a)
-
-
-
-
