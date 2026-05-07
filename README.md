@@ -1,71 +1,28 @@
 # Practical lesson pz-SOLID  
 # Практична реалізація SOLID принципів  
 
-> У цьому занятті студенти отримують практичні навички застосування SOLID принципів під час рефакторингу існуючого коду.  
 > Мета — створити гнучку, масштабовану та чисту архітектуру шляхом застосування SRP, OCP, LSP, ISP та DIP.
 
----
+## Аналіз вихідного коду (Анти-патерни)
 
-## What need to do:
-* Провести аналіз вихідного «анти-SOLID» коду  
-* Визначити порушення кожного SOLID принципу  
-* Виконати рефакторинг згідно з:
-  * SRP — Single Responsibility Principle  
-  * OCP — Open/Closed Principle  
-  * LSP — Liskov Substitution Principle  
-  * ISP — Interface Segregation Principle  
-  * DIP — Dependency Inversion Principle  
-* Створити відповідні інтерфейси й абстракції  
-* Усунути зайві або циклічні залежності  
-* Додати мінімальний набір unit-тестів після рефакторингу  
+У файлі `src/original/badEnergyManager.ts` були допущені наступні архітектурні помилки:
 
----
+1. **SRP:** `BadEnergyManager` контролював логіку перемикання джерел, записував події в консоль та надсилав повідомлення в Telegram.
+2. **OCP:** Метод `switchPowerSource` спирався на жорсткі перевірки `if-else`. Впровадження підтримки сонячних панелей вимагало б зміни тіла цього методу.
+3. **LSP:** Клас `PortablePowerStation` наслідував базовий клас, але перевизначав метод `refuel()`, викидаючи помилку. Це означає, що ми не могли б безпечно ітерувати масив джерел енергії і викликати `refuel()` без ризику краху програми.
+4. **ISP:** Інтерфейс `IEnergyDevice` нав'язував метод `refuel()` всім пристроям. Акумуляторам цей метод не потрібен.
+5. **DIP:** Клас був жорстко зв'язаний з `ConsoleLogger` та `TelegramNotifier` через оператор `new`. Це заважало ізольованому тестуванню.
 
-## Acceptance criteria
-* Реалізація на мові Typescript 
-* Студент розуміє кожен SOLID принцип та пояснює його застосування  
-* Увесь вихідний код проаналізовано  
-* Усі порушення SOLID знайдено та описано  
-* Після рефакторингу:
-  * Кожен клас має одну відповідальність (SRP)  
-  * Код розширюється через нові класи, а не редагування існуючих (OCP)  
-  * Класи-нащадки повністю заміщають базові (LSP)  
-  * Інтерфейси невеликі й специфічні (ISP)  
-  * Залежності реалізовані через абстракції (DIP)  
-* Код структурований, логічний та зрозумілий  
-* Усі тести проходять успішно  
-* Звіт оформлений у Markdown (README.md)
+## Опис рефакторингу
 
-## Directory Structure
-```
-├── pz-SOLID
-│   ├── src
-│   │   ├── original          # код із навмисними порушеннями SOLID
-│   │   ├── refactored        # код після рефакторингу
-│   │   ├── interfaces        # абстракції та інтерфейси
-│   ├── tests
-│   │   ├── refactored.spec.js
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── jest.config.js
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── README.md
-└──
-```
+1. **SRP:** Створено `EnergyOrchestrator`, який відповідає лише за бізнес-процес активації джерела. Сервіси логування та нотифікації винесено в окремі класи.
+2. **OCP:** Використано поліморфізм. `EnergyOrchestrator` працює з базовим класом `EnergySource`. Нові пристрої додаються як нові класи, не змінюючи код оркестратора.
+3. **LSP:** Усі джерела живлення коректно реалізують метод `supplyPower()`. Специфічні методи (наприклад, заправка) більше не є частиною базового абстрактного класу.
+4. **ISP:** Розроблено вузькі інтерфейси: `IPowerProvider`, `IFuelable`, `IChargeable`. Бензиновий генератор імплементує `IFuelable`, а зарядна станція — `IChargeable`.
+5. **DIP:** Оркестратор приймає `ISystemLogger` та `ISystemNotifier` через конструктор.
 
-## Useful links
+## Запуск тестів
 
-[SOLID Principles Explained](https://www.baeldung.com/solid-principles)
-
-[SOLID: The First 5 Principles of Object-Oriented Design](https://www.freecodecamp.org/news/solid-principles-explained-in-plain-english/)
-
-[JavaScript SOLID: Реалізація принципів](https://khalilstemmler.com/articles/solid-principles/)
-
-[Clean Code Concepts Adapted for JavaScript](https://github.com/ryanmcdermott/clean-code-javascript)
-
-[Dependency Injection in JavaScript](https://javascript.plainenglish.io/dependency-injection-in-javascript-1b82a8101c1a)
-
-
-
-
+```bash
+npm install
+npx jest
