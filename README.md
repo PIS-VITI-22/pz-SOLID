@@ -1,71 +1,33 @@
-# Practical lesson pz-SOLID  
-# Практична реалізація SOLID принципів  
+# 🎮 Практична реалізація SOLID: Рушій Ігрових Сутностей (Game Entity Engine)
 
-> У цьому занятті студенти отримують практичні навички застосування SOLID принципів під час рефакторингу існуючого коду.  
-> Мета — створити гнучку, масштабовану та чисту архітектуру шляхом застосування SRP, OCP, LSP, ISP та DIP.
-
----
-
-## What need to do:
-* Провести аналіз вихідного «анти-SOLID» коду  
-* Визначити порушення кожного SOLID принципу  
-* Виконати рефакторинг згідно з:
-  * SRP — Single Responsibility Principle  
-  * OCP — Open/Closed Principle  
-  * LSP — Liskov Substitution Principle  
-  * ISP — Interface Segregation Principle  
-  * DIP — Dependency Inversion Principle  
-* Створити відповідні інтерфейси й абстракції  
-* Усунути зайві або циклічні залежності  
-* Додати мінімальний набір unit-тестів після рефакторингу  
+## Опис проєкту
+Цей проєкт ілюструє процес рефакторингу "монолітного" ігрового рушія. Вихідний код був крихким: кожне додавання нового ворога чи елементу ландшафту вимагало втручання в ядро системи, а об'єкти змушені були імплементувати невластиві їм функції.
 
 ---
 
-## Acceptance criteria
-* Реалізація на мові Typescript 
-* Студент розуміє кожен SOLID принцип та пояснює його застосування  
-* Увесь вихідний код проаналізовано  
-* Усі порушення SOLID знайдено та описано  
-* Після рефакторингу:
-  * Кожен клас має одну відповідальність (SRP)  
-  * Код розширюється через нові класи, а не редагування існуючих (OCP)  
-  * Класи-нащадки повністю заміщають базові (LSP)  
-  * Інтерфейси невеликі й специфічні (ISP)  
-  * Залежності реалізовані через абстракції (DIP)  
-* Код структурований, логічний та зрозумілий  
-* Усі тести проходять успішно  
-* Звіт оформлений у Markdown (README.md)
+## Аналіз порушень та рефакторинг
 
-## Directory Structure
-```
-├── pz-SOLID
-│   ├── src
-│   │   ├── original          # код із навмисними порушеннями SOLID
-│   │   ├── refactored        # код після рефакторингу
-│   │   ├── interfaces        # абстракції та інтерфейси
-│   ├── tests
-│   │   ├── refactored.spec.js
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── jest.config.js
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── README.md
-└──
-```
+У файлі `src/original/badGameEngine.ts` допущено низку класичних архітектурних помилок, які було усунуто в новій версії:
 
-## Useful links
+| Принцип | Виявлена проблема (Анти-патерн) | Рішення після рефакторингу |
+| :--- | :--- | :--- |
+| **SRP** | `BadGameEngine` відповідав за логіку об'єктів, рендеринг графіки та серіалізацію збережень. | Створено `GameWorldManager`. Він є лише оркестратором ігрового циклу. Рендеринг та збереження делеговані сервісам. |
+| **OCP** | Метод `processEntity` використовував `if-else` ланцюг для визначення поведінки (`JediKnight`, `DirtBlock`). | Застосовано поліморфізм. Кожна сутність має метод `update()`. Ядро рушія більше не залежить від конкретних типів об'єктів. |
+| **LSP** | Нащадок `StaticBlockEntity` ламав логіку базового класу, викидаючи `Error` при виклику `move()` або `attack()`. | Створено безпечну ієрархію `GameEntity`. Методи руху та атаки винесено, і статичні об'єкти більше не повинні реалізовувати їх. |
+| **ISP** | Загальний інтерфейс `IGameEntityOperations` вимагав від статичних блоків вміти атакувати та ходити. | Інтерфейси розділено на дрібні "компоненти-здібності": `IMovable`, `IAttackCapable`, `IUpdatable`. |
+| **DIP** | Жорстке створення об'єктів `DirectXRenderer` та `LocalDiskSaveSystem` через оператор `new`. | Рушій приймає залежності через абстракції `IRenderer` та `ISaveSystem`, що дозволяє легко перемикати API та писати юніт-тести. |
 
-[SOLID Principles Explained](https://www.baeldung.com/solid-principles)
+---
 
-[SOLID: The First 5 Principles of Object-Oriented Design](https://www.freecodecamp.org/news/solid-principles-explained-in-plain-english/)
+## Інструкція із запуску
 
-[JavaScript SOLID: Реалізація принципів](https://khalilstemmler.com/articles/solid-principles/)
+Для розгортання та перевірки тестів:
 
-[Clean Code Concepts Adapted for JavaScript](https://github.com/ryanmcdermott/clean-code-javascript)
-
-[Dependency Injection in JavaScript](https://javascript.plainenglish.io/dependency-injection-in-javascript-1b82a8101c1a)
-
-
-
-
+1. **Встановіть залежності проєкту:**
+   ```bash
+   npm install
+   ```
+2. **Запустіть автоматизовані тести ігрового циклу:**
+  ```bash
+  npm test
+  ```
