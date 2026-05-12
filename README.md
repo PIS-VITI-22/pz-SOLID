@@ -1,71 +1,210 @@
-# Practical lesson pz-SOLID  
-# Практична реалізація SOLID принципів  
+# Практичне завдання: Рефакторинг анти-SOLID коду на TypeScript
 
-> У цьому занятті студенти отримують практичні навички застосування SOLID принципів під час рефакторингу існуючого коду.  
-> Мета — створити гнучку, масштабовану та чисту архітектуру шляхом застосування SRP, OCP, LSP, ISP та DIP.
+## 1. Мета роботи
 
----
+Мета практичного завдання — провести аналіз вихідного коду з навмисними порушеннями принципів SOLID, визначити проблемні місця та виконати рефакторинг із використанням TypeScript, інтерфейсів, абстракцій і unit-тестів.
 
-## What need to do:
-* Провести аналіз вихідного «анти-SOLID» коду  
-* Визначити порушення кожного SOLID принципу  
-* Виконати рефакторинг згідно з:
-  * SRP — Single Responsibility Principle  
-  * OCP — Open/Closed Principle  
-  * LSP — Liskov Substitution Principle  
-  * ISP — Interface Segregation Principle  
-  * DIP — Dependency Inversion Principle  
-* Створити відповідні інтерфейси й абстракції  
-* Усунути зайві або циклічні залежності  
-* Додати мінімальний набір unit-тестів після рефакторингу  
+## 2. Структура проєкту
 
----
-
-## Acceptance criteria
-* Реалізація на мові Typescript 
-* Студент розуміє кожен SOLID принцип та пояснює його застосування  
-* Увесь вихідний код проаналізовано  
-* Усі порушення SOLID знайдено та описано  
-* Після рефакторингу:
-  * Кожен клас має одну відповідальність (SRP)  
-  * Код розширюється через нові класи, а не редагування існуючих (OCP)  
-  * Класи-нащадки повністю заміщають базові (LSP)  
-  * Інтерфейси невеликі й специфічні (ISP)  
-  * Залежності реалізовані через абстракції (DIP)  
-* Код структурований, логічний та зрозумілий  
-* Усі тести проходять успішно  
-* Звіт оформлений у Markdown (README.md)
-
-## Directory Structure
-```
-├── pz-SOLID
-│   ├── src
-│   │   ├── original          # код із навмисними порушеннями SOLID
-│   │   ├── refactored        # код після рефакторингу
-│   │   ├── interfaces        # абстракції та інтерфейси
-│   ├── tests
-│   │   ├── refactored.spec.js
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── jest.config.js
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── README.md
-└──
+```text
+pz-SOLID
+├── src
+│   ├── original          # код із навмисними порушеннями SOLID
+│   ├── refactored        # код після рефакторингу
+│   ├── interfaces        # абстракції та інтерфейси
+├── tests
+│   ├── refactored.spec.ts
+├── .editorconfig
+├── .gitignore
+├── jest.config.js
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+└── README.md
 ```
 
-## Useful links
+## 3. Аналіз вихідного анти-SOLID коду
 
-[SOLID Principles Explained](https://www.baeldung.com/solid-principles)
+Вихідний код розміщено у файлі:
 
-[SOLID: The First 5 Principles of Object-Oriented Design](https://www.freecodecamp.org/news/solid-principles-explained-in-plain-english/)
+```text
+src/original/antiSolidOrderService.ts
+```
 
-[JavaScript SOLID: Реалізація принципів](https://khalilstemmler.com/articles/solid-principles/)
+У цьому файлі навмисно створено клас `AntiSolidOrderService`, який одночасно виконує багато різних задач:
 
-[Clean Code Concepts Adapted for JavaScript](https://github.com/ryanmcdermott/clean-code-javascript)
+- перевіряє замовлення;
+- рахує загальну вартість;
+- обробляє оплату;
+- створює доставку;
+- надсилає повідомлення;
+- формує результат виконання.
 
-[Dependency Injection in JavaScript](https://javascript.plainenglish.io/dependency-injection-in-javascript-1b82a8101c1a)
+Також у вихідному коді є приклади порушення LSP та ISP:
 
+- клас `Penguin` наслідує `Bird`, але не може коректно виконати метод `fly()`;
+- клас `RobotWorker` змушений реалізовувати методи `eat()` і `sleep()`, які йому не потрібні.
 
+## 4. Виявлені порушення SOLID
 
+### 4.1. SRP — Single Responsibility Principle
 
+**Порушення:**  
+Клас `AntiSolidOrderService` має багато відповідальностей: валідація, розрахунок ціни, оплата, доставка, повідомлення та формування звіту.
+
+**Виправлення:**  
+Після рефакторингу відповідальності розділені між окремими класами:
+
+- `BasicOrderValidator` — перевірка замовлення;
+- `DefaultPriceCalculator` — розрахунок вартості;
+- `CardPaymentProcessor`, `CashPaymentProcessor` — обробка оплати;
+- `CourierDeliveryService`, `PickupDeliveryService` — доставка;
+- `EmailNotifier`, `SmsNotifier` — повідомлення;
+- `TextReportFormatter` — формування результату.
+
+### 4.2. OCP — Open/Closed Principle
+
+**Порушення:**  
+У вихідному коді для додавання нового способу оплати або доставки потрібно редагувати метод `process()` та додавати нові `if/else`.
+
+**Виправлення:**  
+Після рефакторингу нові способи оплати, доставки або повідомлення додаються через створення нових класів, які реалізують відповідні інтерфейси. Існуючий клас `OrderService` змінювати не потрібно.
+
+### 4.3. LSP — Liskov Substitution Principle
+
+**Порушення:**  
+Клас `Penguin` наслідує `Bird`, але перевизначає метод `fly()` так, що він викидає помилку. Тобто об'єкт `Penguin` не може повністю замінити базовий клас `Bird`.
+
+**Виправлення:**  
+Створено окремі інтерфейси:
+
+- `Bird` — загальна поведінка птахів;
+- `FlyingBird` — тільки для птахів, які можуть літати.
+
+Тепер `Sparrow` реалізує `FlyingBird`, а `Penguin` реалізує лише `Bird`.
+
+### 4.4. ISP — Interface Segregation Principle
+
+**Порушення:**  
+Інтерфейс `Worker` містить методи `work()`, `eat()`, `sleep()`. Клас `RobotWorker` змушений реалізовувати методи, які йому не потрібні.
+
+**Виправлення:**  
+Інтерфейс розділено на менші спеціалізовані інтерфейси:
+
+- `Workable`;
+- `Eatable`;
+- `Sleepable`.
+
+Тепер `RobotWorker` реалізує тільки `Workable`, а `HumanWorker` реалізує всі потрібні йому інтерфейси.
+
+### 4.5. DIP — Dependency Inversion Principle
+
+**Порушення:**  
+У вихідному коді високорівневий клас напряму залежить від конкретної логіки оплати, доставки й повідомлень.
+
+**Виправлення:**  
+Клас `OrderService` залежить не від конкретних класів, а від абстракцій:
+
+- `OrderValidator`;
+- `PriceCalculator`;
+- `PaymentProcessor`;
+- `DeliveryService`;
+- `Notifier`;
+- `ReportFormatter`.
+
+Конкретні реалізації передаються через конструктор.
+
+## 5. Код після рефакторингу
+
+Основний клас після рефакторингу:
+
+```text
+src/refactored/orderService.ts
+```
+
+Він не створює залежності самостійно, а отримує їх через конструктор. Це робить код гнучким, зручним для тестування та розширення.
+
+## 6. Unit-тести
+
+Тести розміщено у файлі:
+
+```text
+tests/refactored.spec.ts
+```
+
+Мінімальний набір тестів перевіряє:
+
+- правильність розрахунку суми замовлення;
+- валідацію порожнього замовлення;
+- роботу сервісу замовлень через абстракції;
+- усунення порушення LSP;
+- застосування ISP для `RobotWorker`.
+
+## 7. Запуск проєкту
+
+### 7.1. Встановити залежності
+
+```bash
+npm install
+```
+
+### 7.2. Запустити тести
+
+```bash
+npm test
+```
+
+### 7.3. Зібрати TypeScript-проєкт
+
+```bash
+npm run build
+```
+
+### 7.4. Запустити приклад роботи програми
+
+```bash
+npm start
+```
+
+## 8. Команди для завантаження на GitHub
+
+Перейти в папку проєкту:
+
+```bash
+cd pz-SOLID
+```
+
+Ініціалізувати Git:
+
+```bash
+git init
+```
+
+Додати всі файли:
+
+```bash
+git add .
+```
+
+Створити коміт:
+
+```bash
+git commit -m "Add SOLID refactoring practical task"
+```
+
+Додати віддалений репозиторій:
+
+```bash
+git remote add origin https://github.com/YOUR_USERNAME/pz-SOLID.git
+```
+
+Завантажити проєкт:
+
+```bash
+git branch -M main
+git push -u origin main
+```
+
+## 9. Висновок
+
+У ході виконання практичного завдання було проаналізовано вихідний анти-SOLID код, визначено порушення кожного принципу SOLID та виконано рефакторинг. Після рефакторингу код став більш структурованим, зрозумілим і придатним до розширення. Кожен клас має окрему відповідальність, залежності реалізовані через абстракції, а поведінка перевіряється unit-тестами.
