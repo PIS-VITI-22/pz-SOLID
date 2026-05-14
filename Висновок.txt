@@ -1,0 +1,166 @@
+# 📘 Practical lesson — SOLID Principles
+
+## 📌 Опис
+
+Метою роботи є застосування принципів **SOLID** для рефакторингу існуючого “анти-SOLID” коду та побудови чистої, гнучкої архітектури.
+
+---
+
+## ❌ Аналіз original коду
+
+```ts
+export class UserService {
+  getUser(id: number) {
+    return { id, name: "Dmytro" };
+  }
+
+  saveUser(user: any) {
+    console.log("Saving to DB", user);
+  }
+
+  sendEmail(user: any) {
+    console.log("Sending email to", user.name);
+  }
+}
+```
+
+### 🔴 Порушення SOLID:
+
+* **SRP** — клас виконує кілька функцій
+* **OCP** — будь-яка нова логіка змінює клас
+* **DIP** — залежність від конкретної реалізації
+* **ISP** — відсутні інтерфейси
+* **LSP** — неможливо підмінити поведінку
+
+---
+
+## ✅ Рефакторинг
+
+### 📁 Інтерфейси
+
+```ts
+export interface IUserRepository {
+  save(user: any): void;
+}
+```
+
+```ts
+export interface IEmailService {
+  send(user: any): void;
+}
+```
+
+---
+
+### 📁 Реалізації
+
+```ts
+export class UserRepository implements IUserRepository {
+  save(user: any): void {
+    console.log("Saving user:", user);
+  }
+}
+```
+
+```ts
+export class EmailService implements IEmailService {
+  send(user: any): void {
+    console.log("Email sent to:", user.name);
+  }
+}
+```
+
+---
+
+### 📁 UserService (Refactored)
+
+```ts
+export class UserService {
+  constructor(
+    private repo: IUserRepository,
+    private email: IEmailService
+  ) {}
+
+  processUser(user: any) {
+    this.repo.save(user);
+    this.email.send(user);
+  }
+}
+```
+
+---
+
+## 🧠 Застосування SOLID
+
+### ✔ SRP
+
+Кожен клас має одну відповідальність:
+
+* UserRepository — збереження
+* EmailService — відправка
+
+---
+
+### ✔ OCP
+
+Система розширюється через нові класи, без зміни існуючих
+
+---
+
+### ✔ LSP
+
+Можна підставити будь-яку реалізацію інтерфейсу
+
+---
+
+### ✔ ISP
+
+Інтерфейси маленькі та спеціалізовані
+
+---
+
+### ✔ DIP
+
+Залежності реалізовані через абстракції
+
+---
+
+## 🧪 Unit Tests
+
+```ts
+test("UserService should process user", () => {
+  const service = new UserService(new MockRepo(), new MockEmail());
+
+  expect(() => {
+    service.processUser({ name: "Dmytro" });
+  }).not.toThrow();
+});
+```
+
+---
+
+## 🚀 Запуск
+
+```bash
+npm install
+npm test
+```
+
+---
+
+## 📌 Висновок
+
+У процесі роботи було:
+
+* проаналізовано анти-SOLID код
+* виявлено порушення принципів
+* виконано рефакторинг
+* додано unit-тести
+
+Результат — гнучка, масштабована архітектура.
+
+---
+
+## 👨‍💻 Автор
+
+Dmytro Bulba
